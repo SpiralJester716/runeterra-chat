@@ -34,7 +34,7 @@ En el chat, elegí una sugerencia y presioná Enter. El modo **DEMO · SIN IA** 
 
    ```dotenv
    GEMINI_API_KEY=tu_clave_real
-   GEMINI_MODEL=gemini-3.5-flash-lite
+   GEMINI_MODEL=gemini-3.1-flash-lite
    ```
 
    El modelo puede cambiarse por otro modelo de texto disponible en la cuenta que admita `generateContent`. Nunca subir `.env` ni usar prefijo `VITE_` para la clave.
@@ -85,23 +85,11 @@ La temperatura 0.8 permite variación de tono; `maxOutputTokens` limita la gener
 
 El workflow de GitHub Actions instala dependencias, ejecuta Vitest y compila el proyecto en cada push o pull request. No requiere la clave de Gemini.
 
-## Desplegar y entregar
+## Despliegue
 
-1. Crear un repositorio público vacío en GitHub, por ejemplo `runeterra-chat`. Desde esta carpeta:
+Vercel despliega la rama main. La función prioriza GEMINI_API_KEY en las variables de producción y usa Gemini 3.1 Flash-Lite. Sin clave intenta Vercel AI Gateway mediante OIDC, que requiere acceso habilitado en el equipo. Tras cambiar las variables hay que volver a desplegar.
 
-   ```bash
-   git init
-   git add .
-   git commit -m "Implementar SPA de chat con Gemini y pruebas"
-   git branch -M main
-   git remote add origin https://github.com/SpiralJester716/runeterra-chat.git
-   git push -u origin main
-   ```
-
-2. En [Vercel](https://vercel.com/new), importar ese repositorio. Seleccionar Vite, raíz del repo, `npm run build`, salida `dist` y Node 22.x o compatible.
-3. En Environment Variables añadir `GEMINI_API_KEY` y `GEMINI_MODEL` para Production (y Preview/Development si se necesitan). No poner secretos en GitHub.
-4. Desplegar. Abrir la URL pública, probar el chat, recargar `/chat` y `/about`, comprobar atrás/adelante, persistencia y errores. Revisar que las peticiones del navegador vayan a `/api/functions` y no contengan la clave.
-5. Reemplazar la línea de demo pública de este README con la URL real, subir el cambio y entregar el enlace al repositorio de GitHub. Actualizar capturas con el despliegue real si se requiere.
+La [demo de respuestas escritas](https://runeterra-chat.vercel.app/chat?demo=1) funciona sin proveedor y tiene un historial separado.
 
 ## Capturas
 

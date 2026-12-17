@@ -28,7 +28,7 @@ export async function generateReply(
     fetcher = globalThis.fetch,
     gatewayToken,
     apiKey = process.env.GEMINI_API_KEY,
-    model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite",
   } = {},
 ) {
   if (!validatePayload(body))
@@ -88,45 +88,12 @@ export async function generateReply(
           },
         );
     if (!response.ok) {
-      if (viaGateway && response.status === 403) {
-        const details = await response.json().catch(() => ({}));
-        const reason = String(details?.error?.message ?? "");
-        const categories = [
-          "free tier",
-          "verification",
-          "verify",
-          "model",
-          "credits",
-          "billing",
-          "payment",
-          "denied",
-          "forbidden",
-          "eligib",
-          "oidc",
-          "token",
-          "access",
-          "blocked",
-          "enabled",
-          "allowed",
-          "onboard",
-          "terms",
-          "restricted",
-          "unauthorized",
-          "region",
-          "support",
-          "team",
-          "authentication",
-        ];
-        console.warn(
-          "AI Gateway rejection",
-          categories
-            .filter((key) => reason.toLowerCase().includes(key))
-            .join(", "),
-          String(details?.error?.type || "")
-            .replace(/[^a-z_]/g, "")
-            .slice(0, 32),
-        );
-      }
+      if (viaGateway && response.status === 403)
+        return {
+          status: 503,
+          error:
+            "Vercel no habilitó el acceso a Gemini. Se conservó tu mensaje.",
+        };
       if (response.status === 402)
         return {
           status: 503,

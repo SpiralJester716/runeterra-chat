@@ -2,7 +2,7 @@
 
 | Prueba local | Resultado |
 | --- | --- |
-| Vitest 3.2.7 y Node 24.24.0 | Los mismos 17 casos pasaron en ambos entornos |
+| Vitest 3.2.7 y Node 24.24.0 | Los mismos 19 casos pasaron en ambos entornos |
 | Vite 6.4.6 | Compilación correcta |
 | Chromium a 390, 768 y 1440 px | Las tres vistas entran en el ancho de pantalla |
 | Rutas | Atrás, adelante y recarga directa de Chat y Acerca de correctos |
@@ -12,8 +12,8 @@
 
 ## Validación pendiente en producción
 
-1. Publicar el repositorio en GitHub y conectarlo con Vercel según el README.
+1. Repositorio conectado y web publicada en https://runeterra-chat.vercel.app/.
 2. Configurar la clave de Gemini en Vercel y revisar las cuotas antes de compartir el enlace.
 3. Abrir la URL del despliegue y probar los tres personajes. Preguntar a Xayah por Rakan y después «¿Qué admirás de él?» para comprobar el contexto. Comparar cómo describen la libertad los tres campeones.
 4. Comprobar en Red que el navegador llama a /api/functions sin enviar credenciales de Gemini. Recargar directamente /chat y /about.
-5. Agregar la URL verificada al README.
+5. Verificar la disponibilidad de Gemini en el despliegue final.

@@ -1,25 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
-import handler, { validatePayload } from "./api/functions.js";
-import { characters } from "./src/characters.js";
-
-const samples = {
-  xayah: [
-    "Poder volver a casa sin encontrar otro templo levantado sobre nuestra magia. ¿Te parece tanto pedir?",
-    "Rakan distrae a todo el mundo mientras yo busco la salida. Y sí, a veces hasta me hace reír.",
-    "Algunos escuchan. La mayoría entiende mejor el filo de una pluma.",
-  ],
-  yasuo: [
-    "Que puedo dejar atrás un camino sin olvidar a quienes lo recorrieron conmigo.",
-    "Primero escucho. Cuando la hoja se mueve, la ráfaga ya decidió su rumbo.",
-    "Yone era mi hermano mayor. Todavía oigo sus pasos cuando entreno solo.",
-  ],
-  jinx: [
-    "¡Ruidoso! Si escuchás tres golpes y un silbido, corré. Si escuchás cuatro, ya llegaste tarde.",
-    "Pintar una pared entera antes de que los vigilantes se den vuelta. ¡El rosa les queda genial!",
-    "Demasiadas ventanas limpias. ¡Un desperdicio de pintura!",
-  ],
-};
-async function localApi(req, res, demo) {
+import handler from "./api/functions.js";
+async function localApi(req, res) {
   res.status = (code) => {
     res.statusCode = code;
     return res;
@@ -37,24 +18,6 @@ async function localApi(req, res, demo) {
     chunks.push(chunk);
   }
   req.body = Buffer.concat(chunks).toString();
-  if (demo && req.method === "POST") {
-    let body;
-    try {
-      body = JSON.parse(req.body);
-    } catch {}
-    if (!validatePayload(body))
-      return res.status(400).json({ error: "Datos inválidos." });
-    const c = characters.find((x) => x.id === body.characterId);
-    const index = c.suggestions.indexOf(body.messages.at(-1).text);
-    await new Promise((resolve) => setTimeout(resolve, 450));
-    return res.json({
-      reply:
-        samples[c.id][index] ??
-        "Demo local de " +
-          c.name +
-          ". Probá una pregunta sugerida al iniciar la conversación. Para respuestas libres configurá Gemini y ejecutá npm run dev.",
-    });
-  }
   return handler(req, res);
 }
 export default defineConfig(({ mode, command }) => {
@@ -64,7 +27,7 @@ export default defineConfig(({ mode, command }) => {
     Object.assign(process.env, loadEnv(mode, process.cwd(), "GEMINI_"));
   const setup = (server) => {
     server.middlewares.use("/api/functions", (req, res, next) =>
-      localApi(req, res, demo).catch(next),
+      localApi(req, res).catch(next),
     );
   };
   return {

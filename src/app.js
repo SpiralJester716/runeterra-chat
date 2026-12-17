@@ -1,3 +1,4 @@
+import { demoReply } from "./demo.js";
 import { characters, getCharacter } from "./characters.js";
 import { createChatStore } from "./chat.js";
 import {
@@ -8,7 +9,9 @@ import {
 } from "./utils.js";
 const main = document.querySelector("#main");
 const themeButton = document.querySelector("#theme");
-const demo = import.meta.env.MODE === "demo";
+const demo =
+  import.meta.env.MODE === "demo" ||
+  new URLSearchParams(location.search).get("demo") === "1";
 let storage;
 try {
   storage = demo ? window.sessionStorage : window.localStorage;
@@ -24,7 +27,7 @@ let selected = getCharacter(
   readStorage(storage, "runeterra.selected", "xayah"),
 ).id;
 let route = normalizeRoute(location.pathname);
-const store = createChatStore(storage, undefined, (id) => {
+const store = createChatStore(storage, demo ? demoReply : undefined, (id) => {
   if (route === "/chat" && id === selected) renderChat();
 });
 function applyTheme(theme) {
@@ -61,7 +64,7 @@ function renderChat() {
   const selection = focused
     ? [previous.selectionStart, previous.selectionEnd]
     : null;
-  main.innerHTML = `<section class="chat-layout"><aside class="sidebar"><p class="eyebrow">02 / CONVERSACIONES</p><h2>Campeones</h2><div class="champion-list">${characters.map((x) => `<button class="champion-tab ${x.id === selected ? "active" : ""}" data-character="${x.id}" aria-pressed="${x.id === selected}">${portrait(x)}<span><strong>${x.name}</strong><small>${x.title}</small></span><span class="tab-arrow">›</span></button>`).join("")}</div><div class="sidebar-note"><span>✦</span><p>Elegí un campeón. Cada conversación conserva su propio contexto.</p></div></aside><section class="chat-panel" aria-label="Chat con ${c.name}"><header class="chat-header">${portrait(c)}<div class="chat-identity"><h2>${c.name} <span>${c.title}</span></h2><small><span class="dot"></span> Personaje IA · ${c.region}</small></div><button class="outline clear" data-clear ${busy ? "disabled" : ""} aria-label="Borrar historial de ${c.name}">Borrar <span aria-hidden="true">⌫</span></button></header><div class="chat-status"><span>${saved ? "✓ Historial guardado" : "Conversación nueva"}</span><span>${demo ? "DEMO · SIN IA" : "GOOGLE GEMINI"}</span></div><div class="messages" id="messages" role="log" aria-live="polite" aria-label="Mensajes"><div class="date-divider">INICIO DE LA CONVERSACIÓN</div></div>${history.length === 0 && !busy ? `<div class="suggestions" aria-label="Sugerencias">${c.suggestions.map((s) => `<button data-suggestion="${s}">${s}</button>`).join("")}</div>` : ""}<div id="chat-error" class="error" role="alert" hidden></div><form id="chat-form" class="composer"><label class="sr-only" for="message">Mensaje</label><textarea id="message" maxlength="2000" rows="2" placeholder="Escribile a ${c.name}…" ${busy ? "disabled" : ""}></textarea><button class="send" type="submit" aria-label="Enviar mensaje" ${busy ? "disabled" : ""}>↑</button></form><div class="composer-note"><span>Enter para enviar · Shift + Enter para otra línea</span><span>${demo ? "Respuestas de ejemplo" : "Respuestas generadas por IA"}</span></div></section></section>`;
+  main.innerHTML = `<section class="chat-layout"><aside class="sidebar"><p class="eyebrow">02 / CONVERSACIONES</p><h2>Campeones</h2><div class="champion-list">${characters.map((x) => `<button class="champion-tab ${x.id === selected ? "active" : ""}" data-character="${x.id}" aria-pressed="${x.id === selected}">${portrait(x)}<span><strong>${x.name}</strong><small>${x.title}</small></span><span class="tab-arrow">›</span></button>`).join("")}</div><div class="sidebar-note"><span>✦</span><p>Elegí un campeón. Cada conversación conserva su propio contexto.</p></div></aside><section class="chat-panel" aria-label="Chat con ${c.name}"><header class="chat-header">${portrait(c)}<div class="chat-identity"><h2>${c.name} <span>${c.title}</span></h2><small><span class="dot"></span> Personaje IA · ${c.region}</small></div><button class="outline clear" data-clear ${busy ? "disabled" : ""} aria-label="Borrar historial de ${c.name}">Borrar <span aria-hidden="true">⌫</span></button></header><div class="chat-status"><span>${saved ? "✓ Historial guardado" : "Conversación nueva"}</span><span>${demo ? "DEMO · SIN IA" : "GOOGLE GEMINI"}</span></div><div class="messages" id="messages" role="log" aria-live="polite" aria-label="Mensajes"><div class="date-divider">INICIO DE LA CONVERSACIÓN</div></div>${(demo || history.length === 0) && !busy ? `<div class="suggestions" aria-label="Sugerencias">${c.suggestions.map((s) => `<button data-suggestion="${s}">${s}</button>`).join("")}</div>` : ""}<div id="chat-error" class="error" role="alert" hidden></div><form id="chat-form" class="composer"><label class="sr-only" for="message">Mensaje</label><textarea id="message" maxlength="2000" rows="2" placeholder="Escribile a ${c.name}…" ${busy ? "disabled" : ""}></textarea><button class="send" type="submit" aria-label="Enviar mensaje" ${busy ? "disabled" : ""}>↑</button></form><div class="composer-note"><span>Enter para enviar · Shift + Enter para otra línea</span><span>${demo ? "Respuestas de ejemplo" : "Respuestas generadas por IA"}</span></div></section></section>`;
   const messages = document.querySelector("#messages");
   function addMessage(m, i) {
     const row = document.createElement("article");
@@ -118,6 +121,16 @@ function renderChat() {
   if (store.error(selected)) {
     error.textContent = store.error(selected);
     error.hidden = false;
+    if (!demo) {
+      const link = document.createElement("a");
+      link.href = "/chat?demo=1";
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = " Abrir ejemplos sin IA ↗";
+      link.style.textDecoration = "underline";
+      link.style.color = "inherit";
+      error.append(link);
+    }
   }
   const input = document.querySelector("#message");
   input.value = store.draft(selected);
