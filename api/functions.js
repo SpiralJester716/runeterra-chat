@@ -88,7 +88,45 @@ export async function generateReply(
           },
         );
     if (!response.ok) {
-      if (viaGateway) console.warn("AI Gateway HTTP", response.status);
+      if (viaGateway && response.status === 403) {
+        const details = await response.json().catch(() => ({}));
+        const reason = String(details?.error?.message ?? "");
+        const categories = [
+          "free tier",
+          "verification",
+          "verify",
+          "model",
+          "credits",
+          "billing",
+          "payment",
+          "denied",
+          "forbidden",
+          "eligib",
+          "oidc",
+          "token",
+          "access",
+          "blocked",
+          "enabled",
+          "allowed",
+          "onboard",
+          "terms",
+          "restricted",
+          "unauthorized",
+          "region",
+          "support",
+          "team",
+          "authentication",
+        ];
+        console.warn(
+          "AI Gateway rejection",
+          categories
+            .filter((key) => reason.toLowerCase().includes(key))
+            .join(", "),
+          String(details?.error?.type || "")
+            .replace(/[^a-z_]/g, "")
+            .slice(0, 32),
+        );
+      }
       if (response.status === 402)
         return {
           status: 503,

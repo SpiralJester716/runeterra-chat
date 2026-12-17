@@ -2,7 +2,7 @@
 
 Proyecto Integrador 3 · ComicSansCon · SPA educativa de fans de League of Legends, no afiliada a Riot Games.
 
-**Demo pública en Vercel:** pendiente de despliegue con una API key propia. 
+**[Abrir Runeterra en Vercel](https://runeterra-chat.vercel.app/)** · [Repositorio](https://github.com/SpiralJester716/runeterra-chat) 
 
 ## Qué hace
 
@@ -47,13 +47,13 @@ En el chat, elegí una sugerencia y presioná Enter. El modo **DEMO · SIN IA** 
 npm test
 ```
 
-La suite de Vitest registra 17 casos sobre normalización de rutas, limpieza, parseo, roles, Fetch simulado, persistencia, recuperación ante errores, bloqueo de envíos y validación del proxy. No requiere clave ni acceso a Gemini. Alternativa sin dependencias, ejecuta los mismos casos con `node:test`:
+La suite de Vitest registra 19 casos sobre normalización de rutas, limpieza, parseo, roles, Fetch simulado, persistencia, recuperación ante errores, bloqueo de envíos y validación del proxy. No requiere clave ni acceso a Gemini. Alternativa sin dependencias, ejecuta los mismos casos con `node:test`:
 
 ```bash
 npm run test:offline
 ```
 
-**Verificación local.** Pasaron los 17 casos en Vitest y en Node, la compilación de Vite y las pruebas de navegación en Chromium. Los detalles y las comprobaciones pendientes están en [VERIFICACION.md](docs/VERIFICACION.md).
+**Verificación local.** Pasaron los 19 casos en Vitest y en Node, la compilación de Vite y las pruebas de navegación en Chromium. Los detalles y las comprobaciones pendientes están en [VERIFICACION.md](docs/VERIFICACION.md).
 
 
 ## Arquitectura
