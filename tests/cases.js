@@ -17,6 +17,50 @@ const memory = () => {
 };
 export const cases = [
   [
+    "Envía el contexto a Gemini mediante Vercel con OIDC",
+    async () => {
+      const result = await generateReply(
+        { characterId: "jinx", messages: [message] },
+        {
+          apiKey: "",
+          gatewayToken: "test-only",
+          fetcher: async (url, options) => {
+            assert.equal(
+              url,
+              "https://ai-gateway.vercel.sh/v1/chat/completions",
+            );
+            assert.equal(options.headers.Authorization, "Bearer test-only");
+            const data = JSON.parse(options.body);
+            assert.equal(data.messages[0].role, "system");
+            assert.match(data.messages[0].content, /Jinx/);
+            assert.equal(data.messages[1].content, "Hola");
+            return {
+              ok: true,
+              json: async () => ({
+                choices: [{ message: { content: "Listo" } }],
+              }),
+            };
+          },
+        },
+      );
+      assert.deepEqual(result, { status: 200, reply: "Listo" });
+    },
+  ],
+  [
+    "Maneja el agotamiento del crédito sin exponer detalles",
+    async () => {
+      const result = await generateReply(
+        { characterId: "jinx", messages: [message] },
+        {
+          apiKey: "",
+          gatewayToken: "test",
+          fetcher: async () => ({ ok: false, status: 402 }),
+        },
+      );
+      assert.equal(result.status, 503);
+    },
+  ],
+  [
     "Descarta turnos incompletos y fechas inválidas",
     () => {
       const storage = memory();

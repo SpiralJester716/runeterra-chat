@@ -26,6 +26,7 @@ export async function generateReply(
   body,
   {
     fetcher = globalThis.fetch,
+    gatewayToken,
     apiKey = process.env.GEMINI_API_KEY,
     model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   } = {},
@@ -35,7 +36,7 @@ export async function generateReply(
       status: 400,
       error: "Los datos de la conversación no son válidos o exceden el límite.",
     };
-  if (!apiKey)
+  if (!apiKey && !gatewayToken)
     return {
       status: 503,
       error: "El servidor aún no tiene configurada la API de Gemini.",
@@ -46,23 +47,53 @@ export async function generateReply(
       error: "El modelo de Gemini no está configurado correctamente.",
     };
   try {
-    const response = await fetcher(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: prompts[body.characterId] }] },
-          contents: toGeminiContents(body.messages),
-          generationConfig: { temperature: 0.8, maxOutputTokens: 2048 },
-        }),
-        signal: AbortSignal.timeout(35000),
-      },
-    );
+    const viaGateway = !apiKey;
+    const response = viaGateway
+      ? await fetcher("https://ai-gateway.vercel.sh/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + gatewayToken,
+          },
+          body: JSON.stringify({
+            model: "google/gemini-3.1-flash-lite",
+            messages: [
+              { role: "system", content: prompts[body.characterId] },
+              ...body.messages.map(({ role, text }) => ({
+                role,
+                content: text,
+              })),
+            ],
+            max_tokens: 1024,
+            temperature: 0.8,
+          }),
+          signal: AbortSignal.timeout(35000),
+        })
+      : await fetcher(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey,
+            },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: prompts[body.characterId] }],
+              },
+              contents: toGeminiContents(body.messages),
+              generationConfig: { temperature: 0.8, maxOutputTokens: 2048 },
+            }),
+            signal: AbortSignal.timeout(35000),
+          },
+        );
     if (!response.ok) {
+      if (viaGateway) console.warn("AI Gateway HTTP", response.status);
+      if (response.status === 402)
+        return {
+          status: 503,
+          error: "No hay crédito disponible para el modelo en Vercel.",
+        };
       if (response.status === 429)
         return {
           status: 429,
@@ -79,7 +110,11 @@ export async function generateReply(
         error: "Gemini no pudo procesar la solicitud. Intentá de nuevo.",
       };
     }
-    const reply = parseGeminiResponse(await response.json());
+    const data = await response.json();
+    const reply = viaGateway
+      ? data?.choices?.[0]?.message?.content?.trim()
+      : parseGeminiResponse(data);
+    if (!reply) throw new Error("Respuesta vacía");
     if (reply.length > 12000)
       return {
         status: 502,
@@ -107,6 +142,15 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "JSON inválido." });
     }
   }
-  const { status, ...result } = await generateReply(body);
+  let gatewayToken;
+  if (process.env.VERCEL === "1" && !process.env.GEMINI_API_KEY) {
+    try {
+      const { getVercelOidcToken } = await import("@vercel/oidc");
+      gatewayToken = await getVercelOidcToken();
+    } catch {
+      console.warn("OIDC no disponible");
+    }
+  }
+  const { status, ...result } = await generateReply(body, { gatewayToken });
   return res.status(status).json(result);
 }
