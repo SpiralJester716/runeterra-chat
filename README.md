@@ -53,7 +53,7 @@ La suite de Vitest registra 19 casos sobre normalización de rutas, limpieza, pa
 npm run test:offline
 ```
 
-**Verificación local.** Pasaron los 19 casos en Vitest y en Node, la compilación de Vite y las pruebas de navegación en Chromium. Los detalles y las comprobaciones pendientes están en [VERIFICACION.md](docs/VERIFICACION.md).
+**Verificación local.** Pasaron los 19 casos en Vitest y en Node, la compilación de Vite y las pruebas de navegación en Chromium. Los resultados locales y de producción están en [VERIFICACION.md](docs/VERIFICACION.md).
 
 
 ## Arquitectura
@@ -119,7 +119,7 @@ La asistencia de IA se aplicó a la organización del código, el manejo del est
 
 El prompt común de los personajes indica, entre otras cosas: «Respondé en el idioma del usuario, en primera persona y en 1 a 4 frases breves» y «Mantené el contexto de la conversación». Cada campeón agrega instrucciones sobre personalidad, tono y conocimiento de su historia. Xayah es directa y orgullosa, Yasuo es reflexivo y reservado, y Jinx es enérgica e irreverente. Los prompts completos están en `server/prompts.js`.
 
-Para evaluar los prompts con Gemini se propone probar una pregunta sobre el lore, una pregunta de seguimiento que dependa del contexto anterior y una comparación del tono de los tres personajes. Estas pruebas quedan pendientes hasta configurar la API real.
+En producción se comparó el tono de los tres personajes. Xayah mantuvo la referencia a Rakan cuando se preguntó por él sin repetir el nombre. En su primera respuesta lo confundió brevemente con un humano. Se agregó su origen vastaya al prompt para reducir ese error.
 
 ## Referencias
 

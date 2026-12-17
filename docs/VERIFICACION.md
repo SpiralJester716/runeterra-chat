@@ -10,10 +10,15 @@
 | Versión compilada | Sin clave, la API devolvió el error de configuración y el chat recuperó el borrador. Con respuesta simulada, el historial persistió al recargar |
 | Proxy | Fetch simulado para verificar clave en cabecera, prompt, formato, cuota y errores |
 
-## Validación pendiente en producción
+## Validación en producción
 
-1. Repositorio conectado y web publicada en https://runeterra-chat.vercel.app/.
-2. Configurar la clave de Gemini en Vercel y revisar las cuotas antes de compartir el enlace.
-3. Abrir la URL del despliegue y probar los tres personajes. Preguntar a Xayah por Rakan y después «¿Qué admirás de él?» para comprobar el contexto. Comparar cómo describen la libertad los tres campeones.
-4. Comprobar en Red que el navegador llama a /api/functions sin enviar credenciales de Gemini. Recargar directamente /chat y /about.
-5. Verificar la disponibilidad de Gemini en el despliegue final.
+El [repositorio](https://github.com/SpiralJester716/runeterra-chat) está conectado a [Vercel](https://runeterra-chat.vercel.app/chat). Se configuró GEMINI_API_KEY como secreto de producción y se probó la API directa de Google Gemini desde la función del servidor.
+
+| Prueba | Resultado |
+| --- | --- |
+| Yasuo | Respondió a un saludo informal escrito libremente. |
+| Xayah | Habló de Rakan y conservó el referente en una segunda pregunta. Se reforzó el dato de que ambos son vastaya en el prompt. |
+| Jinx | Describió Zaun con su estilo propio. La respuesta se conservó al recargar la ruta /chat. |
+| Historial | Al regresar a Yasuo reapareció la conversación anterior sin mensajes de los otros campeones. |
+
+El servicio depende de la cuota de la API de Google. La demo opcional con ejemplos escritos usa almacenamiento de sesión independiente.
